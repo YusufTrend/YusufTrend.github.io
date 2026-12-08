@@ -1,6 +1,6 @@
 # YusufTrend
 
-> Local build v0.2 (filters baseline). Not published. No repo, no deployment, no accounts yet.
+> v0.3.1. Site: https://YusufTrend.github.io/ (built and deployed by GitHub Actions, data collected from open sources at build time). Free, non-commercial, no fabricated data.
 
 ## العربية
 
@@ -24,7 +24,7 @@ npm run dev       # أو: npm run build
 
 ## English
 
-**YusufTrend** discovers trends from real, documented sources, with Arabic (RTL) and English UI. This version runs locally only and shows no fabricated data.
+**YusufTrend** discovers trends from real, documented sources, with Arabic (RTL) and English UI. Data is collected at build time by GitHub Actions and shows no fabricated data. Contact: Yusuffezzat.wedding3@gmail.com.
 
 - Connected today: Google Trends "Trending now" RSS (unofficial, with a kill switch), Wikipedia Pageviews, Hacker News.
 - Other platforms (TikTok, Instagram, X, etc.) are **not connected**: shown disabled, never with data.
