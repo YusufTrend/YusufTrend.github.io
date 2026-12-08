@@ -1,0 +1,73 @@
+name: Collect, test, build and deploy to GitHub Pages
+
+# Runs on: push to main, manual start, and a schedule that stays OFF until the
+# repository variable SCHEDULE_ENABLED is set to "true" (Settings > Variables).
+# Cadence: every 3 hours = 8 deploys a day at most.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://YusufTrend.github.io
+  BASE_PATH: /
+  YUSUFTREND_CONTACT: Yusuffezzat.wedding3@gmail.com
+
+jobs:
+  build:
+    # Scheduled runs do nothing unless the SCHEDULE_ENABLED variable is "true".
+    if: github.event_name != 'schedule' || vars.SCHEDULE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install (locked)
+        run: npm ci --ignore-scripts
+      - name: Secrets scan
+        run: npx tsx scripts/scan-secrets.ts
+      - name: Collect from open sources (throttled)
+        run: npm run collect
+      - name: Score and write snapshot
+        run: npm run score
+      - name: Validate data files
+        run: npx tsx scripts/validate-data.ts
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Validate built site (pages, sitemap, canonical, robots)
+        run: npm run check:dist
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: dist
+
+  deploy:
+    # Only runs if every step above passed.
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
